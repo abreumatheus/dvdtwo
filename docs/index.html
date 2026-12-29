@@ -1,0 +1,297 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=820">
+<title>dvdtwo: 1080i DVD player for the PS2 (PlayStation 2)</title>
+<meta name="description" content="Free DVD player for the PS2. Plays DVD-Video discs from any region, with their menus, upscaled to 1080i with a tuned Lanczos filter. Dolby Digital and DTS out of the optical port.">
+<link rel="canonical" href="https://abreumatheus.github.io/dvdtwo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="dvdtwo">
+<meta property="og:url" content="https://abreumatheus.github.io/dvdtwo/">
+<meta property="og:title" content="dvdtwo: 1080i DVD player for the PS2 (PlayStation 2)">
+<meta property="og:description" content="Free DVD player for the PS2. Plays DVD-Video discs from any region, with their menus, upscaled to 1080i with a tuned Lanczos filter. Dolby Digital and DTS out of the optical port.">
+<meta property="og:image" content="https://abreumatheus.github.io/dvdtwo/img/eye-small.png">
+<meta property="og:image:width" content="640">
+<meta property="og:image:height" content="360">
+<meta property="og:image:alt" content="dvdtwo playing Tears of Steel in 1080i on a PlayStation 2: a man with a robotic eyepiece, and a woman behind him">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/circle.png">
+</head>
+<!--
+  Plain HTML on purpose: no style sheets, no scripts.
+-->
+<body bgcolor="#B4B4BC" text="#101018" link="#1C2C78" vlink="#58246C" alink="#A02020">
+<a name="top"></a>
+<table align="center" width="800" border="4" cellspacing="0" cellpadding="0" bgcolor="#C8C8D0" summary="Page layout">
+
+<tr><td colspan="2" bgcolor="#080818">
+  <table width="100%" border="0" cellspacing="0" cellpadding="16" summary="Title">
+  <tr>
+    <td><h1><img src="img/logo.png" width="288" height="48" alt="dvdtwo"></h1></td>
+    <td align="right"><font face="Verdana, Geneva, sans-serif" size="2" color="#D0D4E0">A DVD player for the PlayStation 2</font></td>
+  </tr>
+  </table>
+</td></tr>
+
+<tr valign="top">
+<td width="136">
+  <table width="100%" border="0" cellspacing="0" cellpadding="10" summary="Contents"><tr><td>
+  <font face="Verdana, Geneva, sans-serif" size="2">
+  <p><b><a href="#download">Download</a></b></p>
+  <p><a href="#features">What it does</a></p>
+  <p><a href="#screenshots">Screenshots</a></p>
+  <p><a href="#upscaling">Upscaling</a></p>
+  <p><b>Guide</b></p>
+  <p><a href="#need">What you need</a></p>
+  <p><a href="#start">Starting it</a></p>
+  <p><a href="#buttons">Buttons</a></p>
+  <p><b>Help</b></p>
+  <p><a href="#limits">What will not play</a></p>
+  <p><a href="#trouble">Problems</a></p>
+  <p><a href="#about">About</a></p>
+  <p><a href="#ai">AI disclaimer</a></p>
+  <p><a href="https://github.com/abreumatheus/dvdtwo">Source code</a></p>
+  <p><a href="https://ko-fi.com/matheusabreu">Support dvdtwo</a></p>
+  </font>
+  </td></tr></table>
+</td>
+
+<td width="660" bgcolor="#E8E8EE">
+<font face="Verdana, Geneva, sans-serif" size="2">
+
+<table width="660" border="0" cellspacing="0" cellpadding="10" bgcolor="#080818" summary="Main screenshot"><tr><td align="center">
+<a href="img/eye.png"><img src="img/eye-small.png" width="640" height="360" border="0" alt="dvdtwo playing Tears of Steel in 1080i. A man with a robotic eyepiece looks up, and a woman stands behind him. The film is letterboxed."></a>
+</td></tr></table>
+
+<table width="660" border="0" cellspacing="0" cellpadding="14" summary="Introduction and download"><tr valign="top">
+<td>
+<p><font size="3"><b>Watch DVDs in 1080i on a PlayStation 2.</b></font></p>
+<p>dvdtwo turns your PS2 into a DVD player that makes the whole 1920 x 1080 picture itself, with a tuned Lanczos filter on the console's graphics chip. It plays discs from any region, with their menus, subtitles and sound tracks.
+Dolby Digital and DTS go to your receiver untouched.</p>
+<p>Free and open source. If you enjoy it, you can <a href="https://ko-fi.com/matheusabreu">buy me a coffee</a>.</p>
+</td>
+<td width="220">
+<a name="download"></a>
+<table width="100%" border="4" cellspacing="0" cellpadding="12" bgcolor="#FFBD4A" summary="Download"><tr><td align="center">
+<font size="4"><b><a href="https://github.com/abreumatheus/dvdtwo/releases/download/v1.0.0/dvdtwo-1.0.0.zip">Download dvdtwo</a></b></font><br>
+<font size="2">Version 1.0.0, on GitHub.<br><a href="https://github.com/abreumatheus/dvdtwo/releases">All releases</a></font>
+</td></tr></table>
+<p align="center"><a href="#need">What do I need?</a></p>
+<table width="100%" border="4" cellspacing="0" cellpadding="8" bgcolor="#C8C8D0" summary="Screenshots"><tr><td align="center">
+<font size="3"><b><a href="#screenshots">See the upscaling</a></b></font><br>
+<font size="2">Next to plain bilinear scaling</font>
+</td></tr></table>
+</td>
+</tr></table>
+
+<h2><a name="features"><img src="img/h-features.png" width="660" height="32" alt="What it does"></a></h2>
+<table width="660" border="0" cellspacing="0" cellpadding="14" summary="Features"><tr><td>
+
+<h3>Discs</h3>
+<ul>
+<li>DVD-Video discs you bought, from any region
+<li>DVD-Video discs you burned yourself
+<li>NTSC and PAL, 16:9 and 4:3, film and interlaced video
+</ul>
+<p>Menus, titles, chapters, camera angles, sound tracks and subtitles all work.</p>
+
+<h3>Picture</h3>
+<p>The PS2's own DVD player shows discs at 480i or 480p, and leaves the rest to your TV. dvdtwo makes the full 1920 x 1080 picture on the console, and sends it out over component cables in 1080i.</p>
+<p>It upscales with a Lanczos filter that is tuned for the graphics chip. The chip shows each column of the picture twice, half a pixel apart, which blurs it a little. The filter makes up for that.
+<a href="#screenshots">See the difference.</a></p>
+<p>Two more filters, Sharp and Smooth, take less of the chip. dvdtwo switches to them by itself if the chip falls behind.</p>
+
+<h3>Sound</h3>
+<p>Dolby Digital and DTS go out of the optical port untouched, for your receiver to decode. PCM comes out of the optical port and the analogue outputs.</p>
+
+<h3>Decryption</h3>
+<p>Bought DVDs are scrambled with CSS. dvdtwo works the keys out from the disc itself, so it needs no drive authentication and doesn't care about regions.
+Its decryption was written in a clean room, from two published papers only: Charles M. Hannum's
+<a href="https://www.cs.cmu.edu/~dst/DeCSS/Gallery/hannum-pal.html">mathematical description of the cipher</a>, which gives it as a few equations, and Frank A. Stevenson's
+<a href="https://www.cs.cmu.edu/~dst/DeCSS/FrankStevenson/analysis.html">cryptanalysis</a> from 1999, which shows how to find a 40-bit key in 2<sup>16</sup> tries.</p>
+
+<h3>Playback</h3>
+<ul>
+<li>Pause, jump 10 seconds or 1 minute, and skip chapters.
+<li>Change the sound track and the subtitles while the film plays.
+<li>Adjust the interlacing, the order of the fields and the position of the picture, if your TV needs it.
+</ul>
+
+<p align="right"><a href="#top">Back to top</a></p>
+</td></tr></table>
+
+<h2><a name="screenshots"><img src="img/h-screenshots.png" width="660" height="32" alt="Screenshots"></a></h2>
+<table width="660" border="0" cellspacing="0" cellpadding="0" summary="Introduction to the screenshots"><tr><td>
+<table width="100%" border="0" cellspacing="0" cellpadding="14" summary="Introduction"><tr><td>
+Frames from <i>Tears of Steel</i>, encoded as on a DVD, upscaled by dvdtwo in PCSX2 and read back from the graphics chip's memory. On the left, the same frame with plain bilinear scaling.
+The crops are at full size, from the 1920 x 1080 picture. Click a picture for the whole frame.
+</td></tr></table>
+<table width="100%" border="0" cellspacing="0" cellpadding="4" summary="Bilinear and dvdtwo, side by side">
+<tr valign="top">
+<td width="50%"><b>Plain bilinear scaling</b></td>
+<td width="50%"><b>dvdtwo, tuned Lanczos</b></td>
+</tr>
+<tr valign="top">
+<td><a href="img/eye.png"><img src="img/eye-bilinear.png" width="320" height="240" border="0" alt="The robotic eyepiece, scaled with bilinear. The edges are soft."></a><br>The eyepiece.</td>
+<td><a href="img/eye.png"><img src="img/eye-lanczos.png" width="320" height="240" border="0" alt="The same eyepiece, upscaled by dvdtwo. The rims, screws and wires are sharper."></a><br>The rims and the wires stand out.</td>
+</tr>
+<tr><td colspan="2" height="8"></td></tr>
+<tr valign="top">
+<td><a href="img/street.png"><img src="img/street-bilinear.png" width="320" height="240" border="0" alt="A door with a lattice window and a window beside it, on a canal in Amsterdam, scaled with bilinear."></a><br>A door on the canal.</td>
+<td><a href="img/street.png"><img src="img/street-lanczos.png" width="320" height="240" border="0" alt="The same door and window, upscaled by dvdtwo. The lattice and the window frames are crisper."></a><br>The lattice and the frames are crisper.</td>
+</tr>
+<tr><td colspan="2" height="8"></td></tr>
+<tr valign="top">
+<td><a href="img/lab.png"><img src="img/lab-bilinear.png" width="320" height="240" border="0" alt="A grey-haired man with a beard, scaled with bilinear."></a><br>A face in the workshop.</td>
+<td><a href="img/lab.png"><img src="img/lab-lanczos.png" width="320" height="240" border="0" alt="The same face, upscaled by dvdtwo. There is more detail in the beard and the skin."></a><br>More detail in the beard and the skin.</td>
+</tr>
+</table>
+<table width="100%" border="0" cellspacing="0" cellpadding="14" summary="Introduction to the filters"><tr><td>
+The three filters on the same eyepiece. Lanczos is the default. Hold SELECT and press Square to change it.
+</td></tr></table>
+<table width="100%" border="0" cellspacing="0" cellpadding="3" summary="The three filters">
+<tr valign="top">
+<td width="33%"><img src="img/mode-lanczos.png" width="213" height="160" alt="The eyepiece with Lanczos, the sharpest of the three."><br>Lanczos.</td>
+<td width="33%"><img src="img/mode-sharp.png" width="213" height="160" alt="The eyepiece with Sharp, a little softer."><br>Sharp.</td>
+<td width="33%"><img src="img/mode-smooth.png" width="213" height="160" alt="The eyepiece with Smooth, the softest."><br>Smooth.</td>
+</tr>
+<tr><td colspan="3" height="8"></td></tr>
+<tr valign="top">
+<td><a href="img/eye.png"><img src="img/eye-small.png" width="213" height="120" border="0" alt="The whole frame with the eyepiece."></a><br>Whole frame: the eyepiece.</td>
+<td><a href="img/street.png"><img src="img/street-small.png" width="213" height="120" border="0" alt="The whole frame on the canal: a young man walks along the railing of a bridge."></a><br>Whole frame: the canal.</td>
+<td><a href="img/lab.png"><img src="img/lab-small.png" width="213" height="120" border="0" alt="The whole frame in the workshop: three people in a cluttered room."></a><br>Whole frame: the workshop.</td>
+</tr>
+</table>
+<table width="100%" border="0" cellspacing="0" cellpadding="14" summary="Link"><tr><td align="right"><a href="#top">Back to top</a></td></tr></table>
+</td></tr></table>
+
+<h2><a name="upscaling"><img src="img/h-upscaling.png" width="660" height="32" alt="Upscaling"></a></h2>
+<table width="660" border="0" cellspacing="0" cellpadding="14" summary="How the upscaling works"><tr><td>
+<p>The PS2's graphics chip has 4 MB of memory. A 1920 x 1080 picture doesn't fit, let alone a second one to prepare while the first is on screen. So dvdtwo draws each field anew, 60 times a second:
+960 x 540, in 18 strips that follow just behind the TV's beam. The chip's two read circuits show each of the 960 columns twice, half a pixel apart, and make 1920 columns out of them.</p>
+<ul>
+<li>A field is drawn in two passes: first the lines, then the columns. 4:3 discs are shown 1440 wide, in the middle.
+<li>The chip can't multiply pictures, only blend them. So each tap of the filter is one blend that adds a difference. Plain areas come out exactly as they were, and black stays black.
+<li>Lanczos has three lobes. Across, its weights are tuned to make up for the blur of the two read circuits. At 3/4 of the finest detail, 88% of the contrast comes through, against 73% without the tuning.
+<li>Sharp is a cubic filter, and Smooth is linear. If the beam overtakes the drawing more than 5 times a second, two seconds in a row, dvdtwo moves on to the next one.
+</ul>
+<p>In PCSX2, what the chip draws matches the same filters worked out on a computer: within 1.5 of 255 on every line, on average.</p>
+<p align="right"><a href="#top">Back to top</a></p>
+</td></tr></table>
+
+<h2><a name="need"><img src="img/h-need.png" width="660" height="32" alt="What you need"></a></h2>
+<table width="660" border="0" cellspacing="0" cellpadding="14" summary="What you need"><tr><td>
+<ul>
+<li>A <b>PlayStation 2 that runs homebrew</b>, for example with Free McBoot, and a way to start an ELF file, like wLaunchELF and a USB drive.
+<li><b>Component cables</b>, and a TV that takes 1080i over component.
+<li>For surround sound, an <b>optical cable</b> to a receiver that decodes Dolby Digital and DTS.
+</ul>
+
+<table width="100%" border="1" cellspacing="0" cellpadding="8" bgcolor="#FFFFFF" summary="What comes out of each output">
+<tr bgcolor="#C8C8D0" align="left"><th width="30%">Output</th><th>What comes out</th></tr>
+<tr valign="top"><td>Component</td><td>The picture, in 1080i</td></tr>
+<tr valign="top"><td>Composite, S-video, RGB</td><td>Nothing that a TV can show: they don't carry 1080i</td></tr>
+<tr valign="top"><td>Optical</td><td>Dolby Digital and DTS untouched, and PCM</td></tr>
+<tr valign="top"><td>Analogue sound</td><td>PCM tracks. Silent for Dolby Digital and DTS</td></tr>
+</table>
+<p align="right"><a href="#top">Back to top</a></p>
+</td></tr></table>
+
+<h2><a name="start"><img src="img/h-start.png" width="660" height="32" alt="Starting dvdtwo"></a></h2>
+<table width="660" border="0" cellspacing="0" cellpadding="14" summary="Starting dvdtwo"><tr><td>
+<ol>
+<li>Copy <tt>dvd.elf</tt> to a USB drive formatted as FAT32.
+<li>Plug the drive into the PS2 and open <tt>mass:/dvd.elf</tt> in wLaunchELF.
+<li>When it says "Waiting for a disc...", put in a DVD.
+<li>The disc starts as it would in any player: with its first menu, or straight into the film.
+</ol>
+<p>When the disc ends, it says "The end.". Press START to go back to the PS2's menu.</p>
+<p align="right"><a href="#top">Back to top</a></p>
+</td></tr></table>
+
+<h2><a name="buttons"><img src="img/h-buttons.png" width="660" height="32" alt="Buttons"></a></h2>
+<table width="660" border="0" cellspacing="0" cellpadding="14" summary="Buttons"><tr><td>
+<table width="100%" border="1" cellspacing="0" cellpadding="8" bgcolor="#FFFFFF" summary="What each button does">
+<tr bgcolor="#C8C8D0" align="left"><th width="30%">Button</th><th>In a film</th><th width="28%">In a menu</th></tr>
+<tr><td>Left, Right</td><td>10 seconds back, ahead</td><td>Moves</td></tr>
+<tr><td>Down, Up</td><td>1 minute back, ahead</td><td>Moves</td></tr>
+<tr><td><img src="img/cross.png" width="24" height="24" align="absmiddle" alt=""> X, START</td><td>Pause, play</td><td>Chooses</td></tr>
+<tr><td>L1, R1</td><td>Chapter back, ahead</td><td>&nbsp;</td></tr>
+<tr><td>L2, R2</td><td>10 seconds back, ahead</td><td>&nbsp;</td></tr>
+<tr><td><img src="img/triangle.png" width="24" height="24" align="absmiddle" alt=""> Triangle</td><td>The disc's menu</td><td>Back to the film</td></tr>
+<tr><td><img src="img/square.png" width="24" height="24" align="absmiddle" alt=""> Square</td><td>Next sound track</td><td>&nbsp;</td></tr>
+<tr><td><img src="img/circle.png" width="24" height="24" align="absmiddle" alt=""> Circle</td><td>Next subtitles, or none</td><td>&nbsp;</td></tr>
+</table>
+<h3>With SELECT held</h3>
+<table width="100%" border="1" cellspacing="0" cellpadding="8" bgcolor="#FFFFFF" summary="What each button does with SELECT held">
+<tr bgcolor="#C8C8D0" align="left"><th width="30%">Button</th><th>Changes</th></tr>
+<tr><td><img src="img/square.png" width="24" height="24" align="absmiddle" alt=""> Square</td><td>Upscaling: Lanczos, Sharp or Smooth</td></tr>
+<tr><td><img src="img/circle.png" width="24" height="24" align="absmiddle" alt=""> Circle</td><td>Interlacing: as the disc says, always film, always video</td></tr>
+<tr><td>L1</td><td>The order of the fields, if movement looks jagged or shakes</td></tr>
+<tr><td>D-pad</td><td>The position of the picture</td></tr>
+<tr><td>R1</td><td>A line of numbers: how fast pictures are decoded and drawn, and how full the disc buffer is</td></tr>
+<tr><td><img src="img/triangle.png" width="24" height="24" align="absmiddle" alt=""> Triangle</td><td>The disc's title menu</td></tr>
+<tr><td><img src="img/cross.png" width="24" height="24" align="absmiddle" alt=""> X</td><td>Camera angle</td></tr>
+</table>
+<p align="right"><a href="#top">Back to top</a></p>
+</td></tr></table>
+
+<h2><a name="limits"><img src="img/h-limits.png" width="660" height="32" alt="What will not play"></a></h2>
+<table width="660" border="0" cellspacing="0" cellpadding="14" summary="Limits"><tr><td>
+<ul>
+<li><b>MPEG sound tracks</b> are silent. Press Square for another track.
+<li><b>PCM:</b> only the first two channels, at 16 bits. 96 kHz tracks play at 48 kHz.
+<li><b>Files and disc images</b> on a USB drive. dvdtwo plays discs only.
+<li><b>Discs that are not DVD-Video</b>, like data DVDs, VCDs and games.
+</ul>
+<p>1080i only, over component. The PS2 has no 1080p.</p>
+<p>Where a film stops in the middle on a still picture, one or two pictures can be lost. Subtitles whose colours change along the line, as in karaoke, keep their first colours.</p>
+<p>Decryption has been checked on one bought disc so far.</p>
+<p align="right"><a href="#top">Back to top</a></p>
+</td></tr></table>
+
+<h2><a name="trouble"><img src="img/h-trouble.png" width="660" height="32" alt="If something goes wrong"></a></h2>
+<table width="660" border="0" cellspacing="0" cellpadding="14" summary="Problems and solutions"><tr><td>
+<table width="100%" border="1" cellspacing="0" cellpadding="8" bgcolor="#FFFFFF" summary="Problems and what to try">
+<tr bgcolor="#C8C8D0" align="left"><th width="38%">What happens</th><th>What to try</th></tr>
+<tr valign="top"><td>Nothing on the TV</td><td>The TV has to take 1080i over component. Check that the cables are component, and that the TV is on that input.</td></tr>
+<tr valign="top"><td>"This is not a DVD film."</td><td>The disc is not DVD-Video: for example a data DVD, a VCD or a game.</td></tr>
+<tr valign="top"><td>"Can't decrypt this disc."</td><td>dvdtwo found no key for that part of the disc. <a href="https://github.com/abreumatheus/dvdtwo/issues">Open an issue</a> with the name and edition of the film.</td></tr>
+<tr valign="top"><td>"The disc can't be read here."</td><td>The drive couldn't read a part of the disc, even after trying again. Clean the disc. If you burned it, burn it again at a lower speed.</td></tr>
+<tr valign="top"><td>Movement looks jagged, or shakes up and down</td><td>Hold SELECT and press L1, to swap the order of the fields. If it is still there, try SELECT and Circle.</td></tr>
+<tr valign="top"><td>The picture is off centre, or cut off at an edge</td><td>Hold SELECT and move it with the D-pad.</td></tr>
+<tr valign="top"><td>The picture stutters</td><td>Hold SELECT and press Square for Sharp or Smooth. dvdtwo does this by itself when the graphics chip falls behind.</td></tr>
+<tr valign="top"><td>No sound</td><td>MPEG sound tracks aren't supported: press Square for another track. Dolby Digital and DTS only come out of the optical port.</td></tr>
+<tr valign="top"><td>The sound is late</td><td>Use the sound delay in the settings of the receiver.</td></tr>
+</table>
+<p>Something else? <a href="https://github.com/abreumatheus/dvdtwo/issues">Open an issue</a> with your console model and the film.</p>
+<p align="right"><a href="#top">Back to top</a></p>
+</td></tr></table>
+
+<h2><a name="about"><img src="img/h-about.png" width="660" height="32" alt="About"></a></h2>
+<table width="660" border="0" cellspacing="0" cellpadding="14" summary="About"><tr><td>
+<p>Made by <a href="https://matheusabreu.com.br/">Matheus Abreu</a>.</p>
+<p>dvdtwo is free software under the <a href="https://github.com/abreumatheus/dvdtwo/blob/main/LICENSE">MIT licence</a>. The <a href="https://github.com/abreumatheus/dvdtwo#readme">readme</a> covers how to build it and how
+the upscaling and the decryption work.</p>
+<p>It uses <a href="https://github.com/ps2dev/ps2sdk">PS2SDK</a> by PS2DEV, with the MPEG-2 decoder of SMS by Eugene Plotnikov, and timing values from <a href="https://github.com/ps2dev/gsKit">gsKit</a>.
+<a href="https://github.com/dhepper/font8x8">font8x8</a> by Daniel Hepper draws the headings on this page.</p>
+<p><font size="1">Screenshots taken in PCSX2. <i>Tears of Steel</i> is (CC) Blender Foundation, <a href="https://mango.blender.org">mango.blender.org</a>, under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, and is not included in the download.
+dvdtwo is not affiliated with the Blender Foundation or Sony. PlayStation is a trademark of Sony Interactive Entertainment. DVD is a trademark of DVD Format/Logo Licensing Corporation.</font></p>
+<p align="right"><a href="#top">Back to top</a></p>
+</td></tr></table>
+
+<h2><a name="ai"><img src="img/h-ai.png" width="660" height="32" alt="AI disclaimer"></a></h2>
+<table width="660" border="0" cellspacing="0" cellpadding="14" summary="AI disclaimer"><tr><td>
+<p>dvdtwo was made with an agentic workflow: AI agents worked on the code, directed by a seasoned software engineer.</p>
+<p>Upscaling DVDs to 1080i on a graphics chip from 2000 that can't even hold a 1080 picture takes careful work: a filter built from blends, drawn in strips just behind the TV's beam.
+Its CSS decryption was written in a clean room by a separate agent that never saw another implementation. This would not have been possible without the help of AI in producing it.</p>
+<p>This project is one of many proofs that AI can be used to create something useful, and not only slop.</p>
+<p align="right"><a href="#top">Back to top</a></p>
+</td></tr></table>
+
+</font>
+</td></tr>
+</table>
+</body>
+</html>
