@@ -94,6 +94,11 @@ Something else? [Open an issue](https://github.com/abreumatheus/dvdtwo/issues) w
 
 dvdtwo is free and open source. If you enjoy it, you can [buy me a coffee](https://ko-fi.com/matheusabreu).
 
+## More
+
+[disctwo](https://github.com/abreumatheus/disctwo) is a music player for the PlayStation 1, by the same author. It plays FLAC, MP3
+and WAV files from a CD-R, and audio CDs, with cover art on the TV.
+
 ## Building
 
 You need Docker.
