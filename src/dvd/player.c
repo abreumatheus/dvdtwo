@@ -13,6 +13,7 @@
 #include <ee_regs.h>
 #include <timer.h>
 #include "../common/ps.h"
+#include "../common/remote.h"
 #include "../ee/mpeg/libmpeg.h"
 #include "../ee/pad.h"
 #include "../ee/sound.h"
@@ -593,16 +594,45 @@ static void set_method(int next)
     tell(s);
 }
 
+static void next_angle(void)
+{
+    char s[48];
+    dvd_angle(&dvd);
+    snprintf(s, sizeof s, "Angle %d", dvd.sprm[3]);
+    tell(s);
+}
+
+static void pause(int on)
+{
+    if (on == paused) return;
+    paused = on;
+    sound_play(!paused);
+    tell(paused ? "Pause" : "Play");
+}
+
 static void controls(void)
 {
     static const char *const shows[] = {"as the disc says", "film", "video"};
-    static int swap, x, y;
+    static int swap, x, y, setting;  // setting: SELECT was pressed on the remote, for the next button
+    static u32 setting_until;
     const u8 *nav = nav_at(CLOCK);
     dvd_buttons_t b;
     char s[48];
     int held, pressed = pad_new(&held), led = 0, menu;
     if (!pressed) return;
-    if (held & PAD_SELECT) {  // settings
+    if (pressed & REMOTE_SELECT) {
+        setting = 1;
+        tell("Settings: press a button");
+        setting_until = words_until = ms() + 5000;
+        return;
+    }
+    if (setting && pressed & 0xffff & ~PAD_SELECT) {
+        setting = (int)(setting_until - ms()) > 0;
+        if (setting) held |= PAD_SELECT;
+        setting = setting && pressed & (PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN);  // moving the picture takes many presses
+        setting_until = ms() + 5000;
+    }
+    if (held & PAD_SELECT && pressed & 0xffff) {  // settings
         if (pressed & PAD_SQUARE) {
             static const int next[SCALE_METHODS] = {
                 [SCALE_LANCZOS] = SCALE_DETAIL, [SCALE_DETAIL] = SCALE_SHARP,
@@ -622,7 +652,7 @@ static void controls(void)
             tell(track.stereo ? "Dolby Digital: stereo" : "Dolby Digital: optical passthrough");
         }
         if (pressed & PAD_TRIANGLE) led = dvd_menu(&dvd, DVD_MENU_TITLE);
-        if (pressed & PAD_CROSS) { dvd_angle(&dvd); snprintf(s, sizeof s, "Angle %d", dvd.sprm[3]); tell(s); }
+        if (pressed & PAD_CROSS) next_angle();
         if (pressed & (PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN)) {
             x += pressed & PAD_RIGHT ? 2 : pressed & PAD_LEFT ? -2 : 0;
             y += pressed & PAD_DOWN ? 1 : pressed & PAD_UP ? -1 : 0;
@@ -636,26 +666,27 @@ static void controls(void)
     menu = begun && dvd_buttons(&dvd, nav, &b, 0);
     if (menu) {
         int way = pressed & PAD_UP ? DVD_UP : pressed & PAD_DOWN ? DVD_DOWN : pressed & PAD_LEFT ? DVD_LEFT : pressed & PAD_RIGHT ? DVD_RIGHT : -1;
-        if ((way >= 0 && dvd_move(&dvd, nav, way) == 2) || pressed & (PAD_CROSS | PAD_START)) led = dvd_activate(&dvd, nav);
+        if ((way >= 0 && dvd_move(&dvd, nav, way) == 2) || pressed & (PAD_CROSS | PAD_START | REMOTE_ENTER)) led = dvd_activate(&dvd, nav);
     } else {
-        if (pressed & (PAD_CROSS | PAD_START) && (begun || paused)) {
-            paused = !paused;
-            sound_play(!paused);
-            tell(paused ? "Pause" : "Play");
-        }
-        if (pressed & (PAD_LEFT | PAD_L2)) led = dvd_skip(&dvd, nav, -10);
-        else if (pressed & (PAD_RIGHT | PAD_R2)) led = dvd_skip(&dvd, nav, 10);
+        if (pressed & (PAD_CROSS | PAD_START | REMOTE_PAUSE) && (begun || paused)) pause(!paused);
+        if (pressed & REMOTE_STOP && begun) pause(1);  // there is nothing to stop to
+        if (pressed & (PAD_LEFT | PAD_L2 | REMOTE_BACK)) led = dvd_skip(&dvd, nav, -10);
+        else if (pressed & (PAD_RIGHT | PAD_R2 | REMOTE_AHEAD)) led = dvd_skip(&dvd, nav, 10);
         else if (pressed & PAD_DOWN) led = dvd_skip(&dvd, nav, -60);
         else if (pressed & PAD_UP) led = dvd_skip(&dvd, nav, 60);
     }
-    if (pressed & PAD_TRIANGLE) led = dvd_menu(&dvd, DVD_MENU_ROOT) || dvd_menu(&dvd, DVD_MENU_TITLE);
-    if (pressed & (PAD_L1 | PAD_R1)) {
+    if (pressed & REMOTE_PLAY) pause(0);
+    if (pressed & (PAD_TRIANGLE | REMOTE_MENU)) led = dvd_menu(&dvd, DVD_MENU_ROOT) || dvd_menu(&dvd, DVD_MENU_TITLE);
+    if (pressed & REMOTE_TITLE || (pressed & REMOTE_RETURN && dvd.domain != DVD_TITLE)) led = dvd_menu(&dvd, DVD_MENU_TITLE);
+    if (pressed & REMOTE_ANGLE) next_angle();
+    if (pressed & REMOTE_DISPLAY) numbers_on = !numbers_on;
+    if (pressed & (PAD_L1 | PAD_R1 | REMOTE_PREVIOUS | REMOTE_NEXT)) {
         int chapter, chapters;
-        led = dvd_chapter(&dvd, pressed & PAD_R1 ? 1 : -1);
+        led = dvd_chapter(&dvd, pressed & (PAD_R1 | REMOTE_NEXT) ? 1 : -1);
         if (led && dvd_title(&dvd, &chapter, &chapters)) { snprintf(s, sizeof s, "Chapter %d of %d", chapter, chapters); tell(s); }
     }
-    if (pressed & PAD_SQUARE && dvd_next_audio(&dvd) >= 0) { choose_streams(); name_sound(); }
-    if (pressed & PAD_CIRCLE && !menu) {
+    if (pressed & (PAD_SQUARE | REMOTE_AUDIO) && dvd_next_audio(&dvd) >= 0) { choose_streams(); name_sound(); }
+    if (pressed & (PAD_CIRCLE | REMOTE_SUBTITLE) && !menu) {
         int n = dvd_next_subtitle(&dvd);
         choose_streams();
         if (n < 0) tell("No subtitles");

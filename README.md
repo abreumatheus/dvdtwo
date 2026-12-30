@@ -17,7 +17,7 @@ A DVD player for the PlayStation 2. It plays DVD-Video discs in the console's ow
 - Decrypts CSS-protected discs by itself, from the sectors on the disc. It needs no drive authentication and no region.
 - No region lock.
 - NTSC and PAL discs, 16:9 and 4:3, film and interlaced video.
-- Pause, 10 second and 1 minute jumps, and chapter skips.
+- Pause, 10 second and 1 minute jumps, and chapter skips, with a controller or the [DVD remote control](#with-the-dvd-remote-control).
 - While a film plays you can change the upscaling, the interlacing, the order of the fields and the position of the picture.
 
 The PS2's own DVD player shows discs at 480i or 480p, and leaves the rest to your TV. dvdtwo makes the full 1920 x 1080 picture on the
@@ -76,6 +76,26 @@ With SELECT held:
 | Triangle | The disc's title menu |
 | X | Camera angle |
 
+### With the DVD remote control
+
+The PS2's DVD remote control works too. Remotes that came with a receiver, like the SCPH-10150, need it in a controller port on
+consoles before SCPH-50000: in port 2 you can keep a controller in port 1. Later consoles have a receiver inside.
+
+| Button | What it does |
+|---|---|
+| PLAY, PAUSE | Play; pause or play |
+| STOP | Pause |
+| PREV, NEXT | Chapter back, ahead |
+| SCAN back, ahead | 10 seconds back, ahead |
+| Arrows, ENTER | As the D-pad; chooses in a menu |
+| MENU, TITLE | The disc's menu, its title menu. In a menu, back to the film |
+| RETURN | From a menu back to the film |
+| AUDIO, SUBTITLE, ANGLE | Next sound track, subtitles or camera angle |
+| DISPLAY | The line of numbers |
+| SELECT, then another button | As with SELECT held on a controller. Press the second one within 5 seconds |
+
+The other PS2 buttons do the same as on a controller. The numbers, SLOW, PROGRAM, SHUFFLE, REPEAT, A-B, TIME and CLEAR do nothing.
+
 ## If something goes wrong
 
 | What happens | What to try |
@@ -114,9 +134,9 @@ You need Docker.
 | Folder | Contents |
 |---|---|
 | `src/dvd` | The player: navigation, menus and subtitles, sound tracks, CSS decryption, and the upscaling |
-| `src/ee` | Controller and sound on the main processor, and the MPEG-2 decoder of SMS in `src/ee/mpeg` |
+| `src/ee` | Controller, remote control and sound on the main processor, and the MPEG-2 decoder of SMS in `src/ee/mpeg` |
 | `src/iop/sound` | The sound module on the I/O processor: optical and analogue output |
-| `src/common` | Dolby Digital, DTS and the optical output, shared by both processors |
+| `src/common` | Dolby Digital, DTS and the optical output, shared by both processors, and the codes of the remote control |
 | `tests` | Tests on the computer, and a maker of test discs |
 | `tools` | The Docker image for building |
 | `docs` | The web page |
@@ -125,6 +145,7 @@ You need Docker.
 ## Tests
 
     cc tests/scale_test.c src/dvd/scale.c -lm -o build/scale_test && build/scale_test
+    cc tests/remote_test.c src/common/remote.c -o build/remote_test && build/remote_test
     python3 tests/css_reference.py vectors 1000 > build/css_vectors.txt
     cc -O2 -Wall -Wextra -Werror -std=c99 -fsanitize=address,undefined tests/css_test.c -o build/css_test && build/css_test build/css_vectors.txt
     cc -fsanitize=address,undefined tests/optical_test.c src/common/optical.c src/common/ac3.c src/common/dts.c -o build/optical_test
