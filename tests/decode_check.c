@@ -2,6 +2,7 @@
 // host:out.mb, to compare with ffmpeg's (decode_check.py). libmpeg.c needs -D_MPEG_CSCImage=take
 #include <kernel.h>
 #include <sio.h>
+#include <timer.h>
 #include <malloc.h>
 #include <stdio.h>
 #include <string.h>
@@ -14,7 +15,34 @@
 static u8 *film;
 static int size, fed, out, taken;
 
-int take(void *from, void *to, int blocks) { (void)to; write(out, from, blocks * 384); taken++; return 1; }
+// With -DTEST_DENOISE also link denoise.c and denoise.S. Use 0 for
+// frame neighbours and 1 for field neighbours, regardless of stream flags.
+#ifdef TEST_DENOISE
+#include "../src/dvd/denoise.h"
+static u8 filtered[45 * 36 * 384] __attribute__((aligned(64)));
+static void *filter(const void *frame, int cols, int rows, int flags)
+{
+    (void)flags;
+    if (cols > 45 || rows > 36) SleepThread();
+    denoise(filtered, frame, cols, rows, TEST_DENOISE);
+    return filtered;
+}
+#endif
+
+// Time MPEG reconstruction up to colour conversion, excluding host writes.
+static u32 start, worst;
+static u64 total;
+
+int take(void *from, void *to, int blocks)
+{
+    u32 ticks = cpu_ticks() - start;
+    (void)to;
+    total += ticks;
+    if (ticks > worst) worst = ticks;
+    write(out, from, blocks * 384);
+    taken++;
+    return 1;
+}
 
 static int feed(void *arg)
 {
@@ -34,7 +62,7 @@ static void *on_sequence(void *arg, MPEGSequenceInfo *si) { (void)si; return arg
 int main(void)
 {
     static u8 nowhere[64];
-    char line[64];
+    char line[96];
     s64 number;
     u32 t;
     int f = open("host:clip.m2v", O_RDONLY), n;
@@ -48,10 +76,17 @@ int main(void)
     out = open("host:out.mb", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     dma_reset();
     MPEG_Initialize(feed, NULL, on_sequence, nowhere, &number);
-    while (!MPEG_Ended) MPEG_Picture(nowhere, &number);  // no further: without data it hangs
+#ifdef TEST_DENOISE
+    MPEG_Filter = filter;
+#endif
+    while (!MPEG_Ended) {  // no further: without data it hangs
+        start = cpu_ticks();
+        MPEG_Picture(nowhere, &number);
+    }
     close(out);
     for (;;) {
-        snprintf(line, sizeof line, "DONE %d pictures\n", taken);
+        snprintf(line, sizeof line, "DONE %d pictures, EE ticks per picture avg %u worst %u\n",
+                 taken, taken ? (unsigned)(total / taken) : 0, (unsigned)worst);
         sio_putsn(line);
         for (t = 0; t < 100000000; t++) __asm__ volatile("");
     }

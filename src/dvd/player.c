@@ -19,6 +19,7 @@
 #include "../ee/util.h"
 #include "css.h"
 #include "disc.h"
+#include "denoise.h"
 #include "dvd.h"
 #include "hd.h"
 #include "pack.h"
@@ -160,9 +161,8 @@ static void supply(void)
         sound_slot_t *slot = sound_slot();
         int start = sound_end();
         if (state != PLAYING) {
-            if (track.have >= 8) track_slot(&track, start, slot, 1);
-            else if (start - CLOCK < 8 * SOUND_SAMPLES) { slot->kind = track.kind; slot->size = 0; }
-            else return;
+            if (!track_pending(&track) && start - CLOCK >= 8 * SOUND_SAMPLES) return;
+            track_slot(&track, start, slot, 1);
         } else if (fresh) return;
         else if (!track_slot(&track, start, slot, 0)) {
             if (now_reading < start + SOUND_SAMPLES) return;
@@ -329,21 +329,31 @@ static void widen(u32 *to)
 {
     const int across = width <= 352 ? 2 : 1, down = height <= 288 ? 2 : 1, left = (HD_W - width * across) / 16;
     int x, y;
-    for (y = 0; y < height * down && y < HD_LINES; y++) {
-        const int Y = y / down;
-        const u128 *from = (const u128 *)(small + Y / 16 * (width / 16) * 256 + Y % 16 * 16);
-        u128 *out = (u128 *)(to + HD_BLOCK(0, y) + y % 16 * 16);
+    for (y = 0; y < height && y * down < HD_LINES; y++) {
+        const int Y = y * down;
+        const u128 *from = (const u128 *)(small + y / 16 * (width / 16) * 256 + y % 16 * 16);
+        u128 *out = (u128 *)(to + HD_BLOCK(0, Y) + Y % 16 * 16);
         for (x = 0; x < HD_W / 8; x++, out += x & 1 ? 2 : 62) {
             int part = x - left;
-            if (part < 0 || part >= width * across / 8) out[0] = out[1] = 0;
-            else if (across == 1) {
+            if (part < 0 || part >= width * across / 8) {
+                out[0] = out[1] = 0;
+                if (down == 2) out[4] = out[5] = 0;
+            } else if (across == 1) {
                 const u128 *p = from + part / 2 * 64 + (part & 1) * 2;
-                out[0] = p[0];
-                out[1] = p[1];
+                __asm__ volatile("lq $8, 0(%0)\n lq $9, 16(%0)\n sq $8, 0(%1)\n sq $9, 16(%1)"
+                                 :: "r"(p), "r"(out) : "$8", "$9", "memory");
+                if (down == 2) { out[4] = p[0]; out[5] = p[1]; }
             } else {
-                const u32 *p = (const u32 *)&from[part / 4 * 64 + part % 4];
-                u32 *o = (u32 *)out;
-                o[0] = o[1] = p[0]; o[2] = o[3] = p[1]; o[4] = o[5] = p[2]; o[6] = o[7] = p[3];
+                // Interleave each half with itself: ABCD becomes AABB CCDD.
+                // Load and store quadwords here: gcc passes u128 as two GPRs.
+                const u128 *p = from + part / 4 * 64 + part % 4;
+                __asm__ volatile(
+                    ".set push\n .set noreorder\n"
+                    "lq $8, 0(%0)\n pextlw $9, $8, $8\n pextuw $10, $8, $8\n"
+                    "sq $9, 0(%1)\n beqz %2, 1f\n sq $10, 16(%1)\n"
+                    "sq $9, 64(%1)\n sq $10, 80(%1)\n"
+                    "1:\n .set pop"
+                    :: "r"(p), "r"(out), "r"(down == 2) : "$8", "$9", "$10", "memory");
             }
         }
     }
@@ -361,8 +371,9 @@ typedef struct {
 } view_t;
 
 static view_t drawn;                 // on the last picture
-static u32 *under;                   // what was there: rows of blocks
-static int under_first, under_rows;
+static u32 *under;                   // original pixels at the same offsets as the picture
+static struct { int at, pixels; } saved[HD_LINES / 16 + 2];  // subtitle rows and two lines of text
+static int saved_count;
 static char words[64], numbers[192];
 static u32 words_until;
 static int words_count, numbers_on, numbers_count;
@@ -402,34 +413,64 @@ static void compose(view_t *v, int time)
     if (numbers_on) v->numbers = numbers_count;
 }
 
-// Takes the place of what was drawn on this picture before, if again
+// Save just the blocks touched by an overlay. In particular a message at
+// the top and subtitles at the bottom don't require copying the entire frame.
+static void save_row(int y, int x0, int x1)
+{
+    if (x1 >= HD_W) x1 = HD_W - 1;
+    if (x0 > x1) return;
+    int at = HD_BLOCK(x0, y), pixels = HD_BLOCK(x1, y) + 256 - at;
+    if (saved_count && saved[saved_count - 1].at + saved[saved_count - 1].pixels == at)
+        saved[saved_count - 1].pixels += pixels;
+    else saved[saved_count++] = (typeof(saved[0])){at, pixels};
+}
+
 static void draw(u32 *picture, const view_t *v, int lines, int again)
 {
-    const int row = HD_W * 16;
-    int first = HD_LINES / 16, last = -1;
-    if (again && under_rows) memcpy(picture + under_first * row, under, under_rows * row * 4);
-    if (again) SyncDCache(picture + under_first * row, picture + (under_first + under_rows) * row);
-    if (v->spu) { first = v->y0 / 16; last = (v->y1 < lines ? v->y1 : lines - 1) / 16; }
-    if (v->words) { if (first > 2) first = 2; if (last < 2) last = 2; }
-    if (v->numbers) { if (first > lines / 16 - 3) first = lines / 16 - 3; if (last < lines / 16 - 3) last = lines / 16 - 3; }
-    under_first = first;
-    under_rows = last >= first ? last - first + 1 : 0;
+    int i;
+    if (again) for (i = 0; i < saved_count; i++) {
+        int at = saved[i].at, n = saved[i].pixels;
+        memcpy(picture + at, under + at, n * 4);
+        SyncDCache(picture + at, picture + at + n);
+    }
+    saved_count = 0;
+    if (v->spu)
+        for (i = v->y0 & ~15; i <= v->y1 && i < lines; i += 16) save_row(i, v->x0, v->x1);
+    if (v->words) save_row(32, 48, 48 + (int)strlen(words) * 16 - 1);
+    if (v->numbers) save_row(lines - 48, 24, 24 + (int)strlen(numbers) * 8 - 1);
     drawn = *v;
-    if (!under_rows) return;
-    memcpy(under, picture + first * row, under_rows * row * 4);
+    if (!saved_count) return;
+    for (i = 0; i < saved_count; i++)
+        memcpy(under + saved[i].at, picture + saved[i].at, saved[i].pixels * 4);
     if (v->spu) {
         typeof(&spus[0]) u = &spus[(v->spu - 1) % SPUS];
         spu_draw(&u->spu, &look, u->palette, v->lit ? &v->button : NULL, (unsigned *)picture, lines);
     }
     if (v->words) hd_text(picture, 48, 32, 2, words);
     if (v->numbers) hd_text(picture, 24, (lines / 16 - 3) * 16, 1, numbers);
-    SyncDCache(picture + first * row, picture + (last + 1) * row);
+    for (i = 0; i < saved_count; i++)
+        SyncDCache(picture + saved[i].at, picture + saved[i].at + saved[i].pixels);
 }
 
 // ----
 
 static int show_as;  // how pictures with two moments in them are told apart: 0 as the disc says, 1 never, 2 always
 static u32 pictures, worst, decoding;
+
+static int video_fields(int flags)
+{
+    return show_as ? show_as == 2 : !(flags & MPEG_PROGRESSIVE);
+}
+
+static void *filter_picture(const void *frame, int cols, int rows, int flags)
+{
+    if (flushing || cols > HD_W / 16 || rows > HD_LINES / 16) return (void *)frame;
+    // Reuse the buffer that isn't receiving RGB. For small pictures, widen()
+    // overwrites the temporary YCbCr data after the IPU has finished with it.
+    u32 *copy = target() == small ? hd_next() : small;
+    denoise(copy, frame, cols, rows, video_fields(flags));
+    return copy;
+}
 
 static void picture(void)  // the next one
 {
@@ -455,7 +496,7 @@ static void picture(void)  // the next one
     decoding += t;
     flags = MPEG_Flags[number & 255];
     p.lines = height <= 240 || (height > 288 && height <= 480) ? 480 : 576;
-    p.interlaced = show_as ? show_as == 2 : !(flags & MPEG_PROGRESSIVE);
+    p.interlaced = video_fields(flags);
     p.bottom_first = (flags & MPEG_BOTTOM_FIRST) != 0;
     p.length = frame_ms == 42 ? 25 : frame_ms == 40 ? 24 : flags & MPEG_REPEAT ? 30 : 20;
     if (stamps[number & 255].timed) {
@@ -543,11 +584,11 @@ static void name_sound(void)
 }
 
 static int method;
-static void next_method(void)
+static void set_method(int next)
 {
-    static const char *const names[] = {"Lanczos", "Sharp", "Smooth"};
+    static const char *const names[] = {"Lanczos", "Sharp", "Smooth", "Detail"};
     char s[48];
-    hd_method(method = (method + 1) % SCALE_METHODS);
+    hd_method(method = next);
     snprintf(s, sizeof s, "Upscaling: %s", names[method]);
     tell(s);
 }
@@ -562,10 +603,24 @@ static void controls(void)
     int held, pressed = pad_new(&held), led = 0, menu;
     if (!pressed) return;
     if (held & PAD_SELECT) {  // settings
-        if (pressed & PAD_SQUARE) next_method();
+        if (pressed & PAD_SQUARE) {
+            static const int next[SCALE_METHODS] = {
+                [SCALE_LANCZOS] = SCALE_DETAIL, [SCALE_DETAIL] = SCALE_SHARP,
+                [SCALE_SHARP] = SCALE_SMOOTH, [SCALE_SMOOTH] = SCALE_LANCZOS
+            };
+            set_method(next[method]);
+        }
         if (pressed & PAD_CIRCLE) { show_as = (show_as + 1) % 3; snprintf(s, sizeof s, "Interlacing: %s", shows[show_as]); tell(s); }
         if (pressed & PAD_L1) { hd_swap(swap = !swap); tell(swap ? "Fields swapped" : "Fields normal"); }
         if (pressed & PAD_R1) numbers_on = !numbers_on;
+        if (pressed & PAD_L2) {
+            MPEG_Filter = MPEG_Filter ? NULL : filter_picture;
+            tell(MPEG_Filter ? "Noise reduction: on" : "Noise reduction: off");
+        }
+        if (pressed & PAD_R2) {
+            track_stereo(&track, !track.stereo);
+            tell(track.stereo ? "Dolby Digital: stereo" : "Dolby Digital: optical passthrough");
+        }
         if (pressed & PAD_TRIANGLE) led = dvd_menu(&dvd, DVD_MENU_TITLE);
         if (pressed & PAD_CROSS) { dvd_angle(&dvd); snprintf(s, sizeof s, "Angle %d", dvd.sprm[3]); tell(s); }
         if (pressed & (PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN)) {
@@ -624,7 +679,7 @@ static void count(void)  // once a second
     // If the graphics chip can't keep up, the next method asks less of it
     bad = h.torn - torn > 5 ? bad + 1 : 0;
     torn = h.torn;
-    if (bad == 2 && method != SCALE_SMOOTH) { next_method(); bad = 0; }
+    if (bad == 2 && method != SCALE_SMOOTH) { set_method(method == SCALE_DETAIL ? SCALE_LANCZOS : method + 1); bad = 0; }
     before = pictures;
     decoding = 0;
     disc_low = DISC_SLOTS;
@@ -676,7 +731,7 @@ int main(void)
             picture();
         }
         if (!begun && (ended || hd_waiting() >= 1)) begin();
-        if (ended && !hd_waiting() && CLOCK >= last_time + last_length && track.have < 8) {  // all of it has been shown
+        if (ended && !hd_waiting() && CLOCK >= last_time + last_length && !track_pending(&track)) {  // all of it has been shown
             if (state == STOPPED) give_up("The end.", "Start: PS2 menu");
             if (!still) { still = 1; since = ms(); }
             if (state == WAITING && dvd.still != 255 && ms() - since >= (u32)dvd.still * 1000) go_on();

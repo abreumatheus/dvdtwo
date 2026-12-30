@@ -3,7 +3,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."; d=$1; mkdir -p build; t=$(mktemp -d); trap 'rm -r "$t"' EXIT
 C="cc -g -Wall -Wextra -Werror -fsanitize=address,undefined"
-$C tests/track_test.c src/dvd/track.c src/dvd/pack.c src/common/ac3.c src/common/dts.c -o build/track_test
+audio="src/dvd/track.c src/dvd/pack.c src/common/ac3.c src/common/ac3dec.c src/common/dts.c"
+$C tests/track_test.c $audio -lm -o build/track_test
+$C tests/stereo_test.c $audio -lm -o build/stereo_test
+build/stereo_test "$d/f1.ac3"
+# Distinct tones in every channel catch swapped sides and wrong mix weights.
+# Sparse spectra keep differences in the two decoders' random dither small.
+$C tests/ac3dec_test.c src/common/ac3dec.c src/common/ac3.c -lm -o build/ac3dec_test
+ffmpeg -v error -f lavfi -i 'aevalsrc=0.4*sin(2*PI*997*t)|0.3*sin(2*PI*431*t)|0.2*sin(2*PI*310*t)|0.1*sin(2*PI*50*t)|0.2*sin(2*PI*710*t)|0.1*sin(2*PI*801*t):s=48000:d=2:c=5.1(side)' -b:a 448k -c:a ac3 "$t/tones.ac3"
+ffmpeg -v error -drc_scale 0 -downmix stereo -i "$t/tones.ac3" -f s16le "$t/tones.ref"
+build/ac3dec_test "$t/tones.ac3" "$t/tones.ref"
 V=$d/disc/VIDEO_TS/VTS_01_1.VOB
 for s in 0x80 0x89 0xa2; do build/track_test "$V" $s > "$t/$s.raw"; build/track_test "$V" $s hole > "$t/$s.hole"; build/track_test "$V" $s late > /dev/null; done
 ffmpeg -v error -y -i "$d/f1.ac3" -c copy -f spdif "$t/1"; ffmpeg -v error -y -i "$d/f2.dts" -c copy -f spdif "$t/2"

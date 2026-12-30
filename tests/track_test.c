@@ -45,7 +45,7 @@ int main(int argc, char **argv)
         track_add(&t, &p, time);
         while (track_slot(&t, start, &slot, 0)) { out(); start += SOUND_SAMPLES; }
     }
-    while (t.have >= 8 && track_slot(&t, start, &slot, 1)) { out(); start += SOUND_SAMPLES; }
+    while (track_pending(&t) && track_slot(&t, start, &slot, 1)) { out(); start += SOUND_SAMPLES; }
     assert(!late || !silent);
     fprintf(stderr, "track %02x: %d slots, %d silent\n", stream, slots, silent);
     return 0;

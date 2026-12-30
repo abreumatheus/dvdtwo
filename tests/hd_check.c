@@ -31,6 +31,11 @@ int main(void)
         int r, g, b;
         seed = seed * 1103515245 + 12345;
         r = seed >> 16 & 255; g = (x / 5 + y / 3 & 1) * 255; b = (x + y) * 255 / (HD_W + HD_LINES);
+        // A horizontal sine wave at 3/8 cycles per source pixel, with room for overshoot.
+        if (x < 336 && y >= 32 && y < 80) {
+            static const u8 wave[] = {128, 185, 48, 185, 128, 71, 208, 71};
+            r = wave[x % 8];
+        }
         if (x >= 300 && x < 420 && y >= 200 && y < 260) r = g = b = 0;
         to[HD_BLOCK(x, y) + y % 16 * 16 + x % 16] = 0x80000000u | b << 16 | g << 8 | r;
     }

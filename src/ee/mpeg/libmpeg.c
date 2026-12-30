@@ -24,6 +24,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <kernel.h>
+#include <ee_regs.h>
 
 static _MPEGContext  s_MPEG12Ctx;
 static unsigned char s_fSeq;
@@ -32,6 +33,7 @@ static int           s_nRefs;
 static int           s_fClosed;
 unsigned char        MPEG_Flags[ 256 ];
 int                  MPEG_Ended;
+void *(*MPEG_Filter)(const void *, int, int, int);
 
 static void ( *LumaOp[ 8 ] ) ( _MPEGMotion* ) = {
  _MPEG_put_luma, _MPEG_put_luma_X, _MPEG_put_luma_Y, _MPEG_put_luma_XY,
@@ -672,6 +674,12 @@ static int _get_first_picture ( void* apData, s64*  apPTS ) {
 
 }  /* end _get_first_picture */
 
+static int _display_picture ( void* frame, void* out, s64 number ) {
+ if ( MPEG_Filter )
+  frame = MPEG_Filter ( frame, s_MPEG12Ctx.m_MBWidth, s_MPEG12Ctx.m_MBHeight, MPEG_Flags[ number & 255 ] );
+ return _MPEG_CSCImage ( frame, out, s_MPEG12Ctx.m_MBCount );
+}
+
 static int _get_next_picture ( void* apData, s64*  apPTS ) {
 
  int retVal;
@@ -710,7 +718,7 @@ static int _get_next_picture ( void* apData, s64*  apPTS ) {
      *apPTS = s_MPEG12Ctx.m_FwdPTS;
     }  /* end else */
 
-    lfPic = _MPEG_CSCImage ( lpData, apData, s_MPEG12Ctx.m_MBCount );
+    lfPic = _display_picture ( lpData, apData, *apPTS );
 
    }  /* end if */
 
@@ -724,7 +732,7 @@ static int _get_next_picture ( void* apData, s64*  apPTS ) {
 
    if ( s_MPEG12Ctx.m_SI.m_FrameCnt && s_nRefs ) {
     *apPTS = s_MPEG12Ctx.m_BckPTS;
-    retVal = _MPEG_CSCImage ( s_MPEG12Ctx.m_pBckFrame, apData, s_MPEG12Ctx.m_MBCount );
+    retVal = _display_picture ( s_MPEG12Ctx.m_pBckFrame, apData, *apPTS );
    }  /* end if */
 
    s_MPEG12Ctx.m_SI.m_FrameCnt = 0;
@@ -1269,6 +1277,43 @@ static void _mpeg12_get_refs (
 
 }  /* end _mpeg12_get_refs */
 
+/* A stationary frame prediction needs just one 384-byte block. Fetch it to
+ * this side of the scratchpad pair, without the usual 2x2 neighbourhood.
+ * The other side can still be finishing its previous block. */
+static void _copy_stationary ( _MPEGMotions* m ) {
+ const u128* src = ( const u128* )m -> m_pSPRMC;
+ u128* dst = ( u128* )m -> m_pMBDstY;
+ int i;
+ while ( *R_EE_D9_CHCR & 0x100 );
+ for ( i = 0; i < 24; i += 4 ) {
+  dst[ i ] = src[ i ];
+  dst[ i + 1 ] = src[ i + 1 ];
+  dst[ i + 2 ] = src[ i + 2 ];
+  dst[ i + 3 ] = src[ i + 3 ];
+ }
+}
+
+static void _add_stationary ( _MPEGMotions* m ) {
+ const u128* src = ( const u128* )m -> m_pSPRMC;
+ const u128* delta = ( const u128* )m -> m_pSPRBlk;
+ u128* dst = ( u128* )m -> m_pMBDstY;
+ int i;
+ while ( *R_EE_D9_CHCR & 0x100 );
+ /* Widen 16 pixels, add the signed IPU residual and saturate before packing. */
+ for ( i = 0; i < 24; i++ ) {
+  __asm__ volatile (
+   "lq $8, 0(%0)\n lq $9, 0(%1)\n lq $10, 16(%1)\n"
+   "pnor $11, $zero, $zero\n pextlb $12, $zero, $8\n pextub $8, $zero, $8\n"
+   "psrlh $11, $11, 8\n paddh $9, $9, $12\n paddh $10, $10, $8\n"
+   "pmaxh $9, $9, $zero\n pmaxh $10, $10, $zero\n"
+   "pminh $9, $9, $11\n pminh $10, $10, $11\n"
+   "ppacb $8, $10, $9\n sq $8, 0(%2)\n"
+   :: "r"( src + i ), "r"( delta + 2 * i ), "r"( dst + i )
+   : "$8", "$9", "$10", "$11", "$12", "memory"
+  );
+ }
+}
+
 static void _mpeg2_mc (
              int aMBA, int aMBType, int aMotionType, int aPMV[ 2 ][ 2 ][ 2 ],
              int aMVFS[ 2 ][ 2 ], int aDMVector[ 2 ], int aMBAI
@@ -1297,6 +1342,22 @@ static void _mpeg2_mc (
  lBY <<= 4;
 
  if ( !lfIntra ) {
+  if ( !lfField && aMotionType == _MPEG_MC_FRAME ) {
+   int forward = ( aMBType & _MPEG_MBT_MOTION_FORWARD ) || s_MPEG12Ctx.m_PictCodingType == _MPEG_PT_P;
+   int backward = !!( aMBType & _MPEG_MBT_MOTION_BACKWARD );
+   if ( forward != backward && !aPMV[ 0 ][ backward ][ 0 ] && !aPMV[ 0 ][ backward ][ 1 ] ) {
+    _MPEGMotions* m = s_MPEG12Ctx.m_pCurMotions;
+    _MPEGMacroBlock8* ref = backward ? s_MPEG12Ctx.m_pBckFrame : s_MPEG12Ctx.m_pFwdFrame;
+    while ( *R_EE_D9_CHCR & 0x100 );
+    *R_EE_D9_SADR = (u32)m -> m_pSPRMC & 0x3fff;
+    *R_EE_D9_MADR = (u32)(ref + aMBA) & 0x1fffffff;
+    *R_EE_D9_QWC = sizeof ( *ref ) / 16;
+    *R_EE_D9_CHCR = 0x101;
+    m -> m_Motion[ 0 ].MC_Luma = NULL;
+    m -> BlockOp = lfNoSkip && ( aMBType & _MPEG_MBT_PATTERN ) ? _add_stationary : _copy_stationary;
+    return;
+   }
+  }
   _mpeg12_get_refs ( lBX, lBY, aMBType, aMotionType, aPMV, aMVFS, aDMVector );
   if (  lfNoSkip && ( aMBType & _MPEG_MBT_PATTERN )  )
    s_MPEG12Ctx.m_pCurMotions -> BlockOp = AddBlockOp[ lfField ][ lfFiledMV ];

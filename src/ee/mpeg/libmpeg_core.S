@@ -1816,8 +1816,12 @@ _MPEG_put_chroma_XY:
     addu    $at, $zero, $zero
     jr      $ra
 
+# Both predictions are unsigned pixels. Their sum fits in 0..510, so
+# (a+b+1)>>1 always needs a one in every lane, without sign comparisons.
 _MPEG_avg_luma:
     mtsab   $a3, 0
+    pnor    $v0, $zero, $zero
+    psrlh   $v0, $v0, 15
 1:
     lq      $t5,   0($a1)
     lq      $t6, 384($a1)
@@ -1830,18 +1834,8 @@ _MPEG_avg_luma:
     lq      $t9, 16($a2)
     paddh   $t6, $t6, $t8
     paddh   $t5, $t5, $t9
-    pcgth   $t8, $t6, $zero
-    pcgth   $t9, $t5, $zero
-    pceqh   $v0, $t6, $zero
-    pceqh   $t7, $t5, $zero
-    psrlh   $t8, $t8, 15
-    psrlh   $t9, $t9, 15
-    psrlh   $v0, $v0, 15
-    psrlh   $t7, $t7, 15
-    por     $t8, $t8, $v0
-    por     $t9, $t9, $t7
-    paddh   $t6, $t6, $t8
-    paddh   $t5, $t5, $t9
+    paddh   $t6, $t6, $v0
+    paddh   $t5, $t5, $v0
     psrlh   $t6, $t6, 1
     psrlh   $t5, $t5, 1
     sq      $t6,  0($a2)
@@ -1856,6 +1850,8 @@ _MPEG_avg_luma:
 
 _MPEG_avg_chroma:
     mtsab   $a3, 0
+    pnor    $v0, $zero, $zero
+    psrlh   $v0, $v0, 15
 1:
     ld      $t5,   0($a1)
     ld      $t6,  64($a1)
@@ -1873,18 +1869,8 @@ _MPEG_avg_chroma:
     lq      $t1, 128($a2)
     paddh   $t5, $t5, $t0
     paddh   $t6, $t6, $t1
-    pcgth   $t0, $t5, $zero
-    pcgth   $t1, $t6, $zero
-    pceqh   $v0, $t5, $zero
-    pceqh   $t9, $t6, $zero
-    psrlh   $t0, $t0, 15
-    psrlh   $t1, $t1, 15
-    psrlh   $v0, $v0, 15
-    psrlh   $t9, $t9, 15
-    por     $t0, $t0, $v0
-    por     $t1, $t1, $t9
-    paddh   $t5, $t5, $t0
-    paddh   $t6, $t6, $t1
+    paddh   $t5, $t5, $v0
+    paddh   $t6, $t6, $v0
     psrlh   $t5, $t5, 1
     psrlh   $t6, $t6, 1
     sq      $t5,   0($a2)
@@ -1924,18 +1910,8 @@ _MPEG_avg_luma_X:
     lq      $t9, 16($a2)
     paddh   $t5, $t5, $t8
     paddh   $t6, $t6, $t9
-    pcgth   $t8, $t5, $zero
-    pceqh   $t9, $t5, $zero
-    psrlh   $t8, $t8, 15
-    psrlh   $t9, $t9, 15
-    por     $t8, $t8, $t9
-    paddh   $t5, $t5, $t8
-    pcgth   $t8, $t6, $zero
-    pceqh   $t9, $t6, $zero
-    psrlh   $t8, $t8, 15
-    psrlh   $t9, $t9, 15
-    por     $t8, $t8, $t9
-    paddh   $t6, $t6, $t8
+    paddh   $t5, $t5, $v0
+    paddh   $t6, $t6, $v0
     psrlh   $t5, $t5, 1
     psrlh   $t6, $t6, 1
     sq      $t5,  0($a2)
@@ -1981,18 +1957,8 @@ _MPEG_avg_chroma_X:
     lq      $t2, 128($a2)
     paddh   $t5, $t5, $t1
     paddh   $t6, $t6, $t2
-    pcgth   $t1, $t5, $zero
-    pcgth   $t2, $t6, $zero
-    pceqh   $t9, $t5, $zero
-    pceqh   $a0, $t6, $zero
-    psrlh   $t1, $t1, 15
-    psrlh   $t2, $t2, 15
-    psrlh   $t9, $t9, 15
-    psrlh   $a0, $a0, 15
-    por     $t1, $t1, $t9
-    por     $t2, $t2, $a0
-    paddh   $t5, $t5, $t1
-    paddh   $t6, $t6, $t2
+    paddh   $t5, $t5, $v0
+    paddh   $t6, $t6, $v0
     psrlh   $t5, $t5, 1
     psrlh   $t6, $t6, 1
     sq      $t5,   0($a2)
@@ -2007,6 +1973,8 @@ _MPEG_avg_chroma_X:
 
 _MPEG_avg_luma_Y:
     mtsab   $a3, 0
+    pnor    $a3, $zero, $zero
+    psrlh   $a3, $a3, 15
     lq      $t7,   0($a1)
     lq      $t8, 384($a1)
     addu    $a1, $a1, $t3
@@ -2025,12 +1993,10 @@ _MPEG_avg_luma_Y:
     pextub  $t6, $zero, $t5
     pextlb  $t5, $zero, $t5
     paddh   $v0, $t6, $t8
-    pnor    $t8, $zero, $zero
     paddh   $t9, $t5, $t7
-    psrlh   $t8, $t8, 15
     por     $t7, $zero, $t5
-    paddh   $t9, $t9, $t8
-    paddh   $v0, $v0, $t8
+    paddh   $t9, $t9, $a3
+    paddh   $v0, $v0, $a3
     por     $t8, $zero, $t6
     psrlh   $t9, $t9, 1
     psrlh   $v0, $v0, 1
@@ -2038,18 +2004,8 @@ _MPEG_avg_luma_Y:
     lq      $t6, 16($a2)
     paddh   $t9, $t9, $t5
     paddh   $v0, $v0, $t6
-    pcgth   $t5, $t9, $zero
-    pceqh   $t6, $t9, $zero
-    psrlh   $t5, $t5, 15
-    psrlh   $t6, $t6, 15
-    por     $t5, $t5, $t6
-    paddh   $t9, $t9, $t5
-    pcgth   $t5, $v0, $zero
-    pceqh   $t6, $v0, $zero
-    psrlh   $t5, $t5, 15
-    psrlh   $t6, $t6, 15
-    por     $t5, $t5, $t6
-    paddh   $v0, $v0, $t5
+    paddh   $t9, $t9, $a3
+    paddh   $v0, $v0, $a3
     psrlh   $t9, $t9, 1
     psrlh   $v0, $v0, 1
     sq      $t9,  0($a2)
@@ -2106,18 +2062,8 @@ _MPEG_avg_chroma_Y:
     lq      $t6, 128($a2)
     paddh   $t1, $t1, $t5
     paddh   $t2, $t2, $t6
-    pcgth   $t5, $t1, $zero
-    pceqh   $t6, $t1, $zero
-    psrlh   $t5, $t5, 15
-    psrlh   $t6, $t6, 15
-    por     $t5, $t5, $t6
-    paddh   $t1, $t1, $t5
-    pcgth   $t5, $t2, $zero
-    pceqh   $t6, $t2, $zero
-    psrlh   $t5, $t5, 15
-    psrlh   $t6, $t6, 15
-    por     $t5, $t5, $t6
-    paddh   $t2, $t2, $t5
+    paddh   $t1, $t1, $v0
+    paddh   $t2, $t2, $v0
     psrlh   $t1, $t1, 1
     psrlh   $t2, $t2, 1
     sq      $t1,   0($a2)
@@ -2180,17 +2126,9 @@ _MPEG_avg_luma_XY:
     lq      $t6, 16($a2)
     paddh   $t8, $t8, $t5
     paddh   $t9, $t9, $t6
-    pcgth   $t5, $t8, $zero
-    pceqh   $t6, $t8, $zero
+    pnor    $t5, $zero, $zero
     psrlh   $t5, $t5, 15
-    psrlh   $t6, $t6, 15
-    por     $t5, $t5, $t6
     paddh   $t8, $t8, $t5
-    pcgth   $t5, $t9, $zero
-    pceqh   $t6, $t9, $zero
-    psrlh   $t5, $t5, 15
-    psrlh   $t6, $t6, 15
-    por     $t5, $t5, $t6
     paddh   $t9, $t9, $t5
     psrlh   $t8, $t8, 1
     psrlh   $t9, $t9, 1
@@ -2207,6 +2145,8 @@ _MPEG_avg_luma_XY:
 
 _MPEG_avg_chroma_XY:
     mtsab   $a3, 0
+    pnor    $t2, $zero, $zero
+    psrlh   $t2, $t2, 15
     pnor    $t9, $zero, $zero
     ld      $a0,   0($a1)
     ld      $v0,  64($a1)
@@ -2265,18 +2205,8 @@ _MPEG_avg_chroma_XY:
     lq      $t6, 128($a2)
     paddh   $t7, $t7, $t5
     paddh   $t8, $t8, $t6
-    pcgth   $t5, $t7, $zero
-    pceqh   $t6, $t7, $zero
-    psrlh   $t5, $t5, 15
-    psrlh   $t6, $t6, 15
-    por     $t5, $t5, $t6
-    paddh   $t7, $t7, $t5
-    pcgth   $t5, $t8, $zero
-    pceqh   $t6, $t8, $zero
-    psrlh   $t5, $t5, 15
-    psrlh   $t6, $t6, 15
-    por     $t5, $t5, $t6
-    paddh   $t8, $t8, $t5
+    paddh   $t7, $t7, $t2
+    paddh   $t8, $t8, $t2
     psrlh   $t7, $t7, 1
     psrlh   $t8, $t8, 1
     sq      $t7,   0($a2)

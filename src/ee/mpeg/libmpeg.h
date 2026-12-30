@@ -70,6 +70,9 @@ extern int  ( *MPEG_Picture ) ( void*, s64*  );
 extern unsigned char MPEG_Flags[ 256 ];
 extern int           MPEG_Ended;
 
+// Optional display copy, in macroblocks, after picture reordering and before CSC.
+extern void *(*MPEG_Filter)(const void *frame, int cols, int rows, int flags);
+
 #ifdef __cplusplus
 }
 #endif  /* __cplusplus */

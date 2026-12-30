@@ -1,7 +1,7 @@
 # dvdtwo
 
 A DVD player for the PlayStation 2. It plays DVD-Video discs in the console's own drive, with their menus, and upscales them to
-1080i with a tuned Lanczos filter on the graphics chip. Dolby Digital and DTS go to your receiver untouched.
+1080i with a tuned Lanczos filter on the graphics chip. Choose stereo for TV speakers or pass surround sound through to a receiver.
 
 ![dvdtwo playing Tears of Steel in 1080i: a man with a robotic eyepiece, and a woman behind him](docs/img/eye.png)
 
@@ -12,8 +12,8 @@ A DVD player for the PlayStation 2. It plays DVD-Video discs in the console's ow
 - Plays DVD-Video discs: bought ones from any region, and ones you burn yourself. Menus, titles, chapters, camera angles, sound tracks
   and subtitles all work.
 - 1080i over component cables, upscaled on the graphics chip with a tuned Lanczos filter. [Here is how](#how-the-upscaling-works).
-- Dolby Digital and DTS go out of the optical port untouched, for your receiver to decode. PCM comes out of the optical port and the
-  analogue outputs too.
+- Dolby Digital and DTS go to a receiver over optical by default. Hold SELECT and press R2 to mix Dolby Digital down to
+  stereo on the PS2. Stereo PCM plays through both the analogue outputs and the optical port.
 - Decrypts CSS-protected discs by itself, from the sectors on the disc. It needs no drive authentication and no region.
 - No region lock.
 - NTSC and PAL discs, 16:9 and 4:3, film and interlaced video.
@@ -37,8 +37,8 @@ graphics chip's memory. Crops at full size, from the 1920 x 1080 picture. The wh
 
 - A PlayStation 2 that runs homebrew, for example with Free McBoot, and a way to start an ELF file, like wLaunchELF and a USB drive.
 - Component cables, and a TV that takes 1080i over component. Composite, S-video and RGB cables don't carry 1080i.
-- For surround sound, an optical cable to a receiver that decodes Dolby Digital and DTS. Without one, use the analogue outputs: they play
-  PCM tracks, and are silent for Dolby Digital and DTS.
+- For surround sound, an optical cable to a receiver that decodes Dolby Digital and DTS. For TV speakers, connect the red and
+  white audio plugs and use SELECT + R2 for Dolby Digital. DTS still needs a receiver.
 
 ## Starting dvdtwo
 
@@ -66,10 +66,12 @@ With SELECT held:
 
 | Button | Changes |
 |---|---|
-| Square | Upscaling: Lanczos, Sharp or Smooth. It goes to the next one by itself if the graphics chip can't keep up |
+| Square | Cycle through Lanczos (default), Detail, Sharp and Smooth |
 | Circle | Interlacing: as the disc says, always film, always video |
+| L2 | Toggle noise reduction for new pictures. Off at startup |
 | L1 | The order of the fields, if movement looks jagged or shakes |
 | D-pad | The position of the picture |
+| R2 | Dolby Digital output, switching between stereo and optical passthrough. Resets to passthrough when you restart dvdtwo |
 | R1 | A line of numbers: how fast pictures are decoded and drawn, and how full the disc buffer is |
 | Triangle | The disc's title menu |
 | X | Camera angle |
@@ -84,8 +86,8 @@ With SELECT held:
 | "The disc can't be read here." | The drive couldn't read a part of the disc, even after trying again. Clean the disc. If you burned it, burn it again at a lower speed |
 | Movement looks jagged, or shakes up and down | Hold SELECT and press L1, to swap the order of the fields. If it is still there, try SELECT and Circle |
 | The picture is off centre, or cut off at an edge | Hold SELECT and move it with the D-pad |
-| The picture stutters | Hold SELECT and press Square for Sharp or Smooth. dvdtwo does this by itself when the graphics chip falls behind |
-| No sound | MPEG sound tracks aren't supported: press Square for another track. Dolby Digital and DTS only come out of the optical port |
+| The picture stutters | Turn off noise reduction if enabled. Hold SELECT and press Square until you see Sharp or Smooth. dvdtwo does this by itself when the graphics chip falls behind |
+| No sound | For Dolby Digital on TV speakers, hold SELECT and press R2. For DTS or MPEG audio, press Square to select a Dolby Digital or PCM track |
 | The sound is late | Use the sound delay in the settings of the receiver. If the sound is early instead, build with a picture delay: see [Building](#building) |
 
 Something else? [Open an issue](https://github.com/abreumatheus/dvdtwo/issues) with your console model and the film.
@@ -128,6 +130,16 @@ You need Docker.
     cc -fsanitize=address,undefined tests/optical_test.c src/common/optical.c src/common/ac3.c src/common/dts.c -o build/optical_test
     build/optical_test film.ac3 out.spdif    # film.ac3: any Dolby Digital file
 
+To check the R5900 noise filter, run the same clip with `tests/decode_check.c` twice. For the second build,
+link `src/dvd/denoise.c` and `src/ee/denoise.S` and compile the test with `-DTEST_DENOISE=0` for film or
+`-DTEST_DENOISE=1` for interlaced video. For a 720×480 film compare the two dumps with
+`python3 tests/denoise_check.py original.mb filtered.mb 720 480 0`.
+
+To measure the stereo decoder on a PS2, run `tests/ac3_bench.sh` with Docker and FFmpeg installed. Start
+`build/ac3-bench.elf` from a USB drive. It decodes ten seconds of synthetic 5.1 noise at 448 kbps and shows the average
+and slowest frame as a percentage of the 32 ms available. This measures decoding alone. To check playback with video,
+hold SELECT and press R1 in the player and watch the audio gap counter.
+
 To make a disc for testing, with menus, three kinds of sound, subtitles, film and video, from any film of 25 seconds or more:
 
     docker build -t dvdtwo-dvdtools tests/disc
@@ -146,17 +158,27 @@ The graphics chip has 4 MB of memory. A 1920 x 1080 picture doesn't fit, let alo
 draws each field anew, 60 times a second: 960 x 540, in 18 strips of 30 lines that follow just behind the TV's beam. The chip's two
 read circuits show each of the 960 columns twice, half a pixel apart, and make 1920 columns out of them.
 
+- Optional noise reduction (SELECT + L2) runs before scaling and before subtitles. It adjusts brightness only where all four
+  neighbours are within seven luma levels. It leaves black, white, colour samples and MPEG reference pictures alone.
+  Interlaced video uses neighbours in the same field. It can soften faint texture and film grain. It takes about 6 ms
+  per 720×480 picture in PCSX2 and works with any scaling method.
 - A field is drawn in two passes: first the lines, from 480 or 576 to 540 at that field's place, then the columns, from 720 to 960.
   4:3 discs are shown 1440 wide, in the middle.
-- The chip can't multiply pictures, only blend them: colour + (texture - colour) x weight / 128. So each tap of the filter is one blend that
-  adds a difference. A plain area comes out exactly as it was, and black stays black. Every blend rounds down, and what that loses is
-  added back at the end.
+- Each strip uses one DMA chain for both passes. The first tap is a direct copy. Each remaining tap blends in a weighted
+  difference between two colours. Flat areas keep their brightness and black stays black. The player compensates for the
+  chip rounding each blend down.
+- The vertical weights repeat every 9 output lines for NTSC and every 15 for PAL. The horizontal weights repeat every four
+  columns, so the graphics chip reuses one 64-pixel row across the screen.
 - **Lanczos**, the default, has three lobes: six taps. Across, it is tuned. The two read circuits half a pixel apart blur the columns
   a little, so the weights for the columns are fitted to make up for it, up to 70% of the finest detail. At 3/4 of the finest detail, 88%
   of the contrast comes through, against 73% without the tuning.
-- **Sharp** is a cubic filter of four taps, and **Smooth** is linear, two taps. Both take less of the chip. If the beam overtakes the
-  drawing more than 5 times a second, two seconds in a row, dvdtwo moves on to the next one.
-- In PCSX2, what the chip draws matches the same filters worked out on a computer: within 1.5 of 255 on every line, on average.
+- **Detail** uses eight taps in each direction, with Lanczos4 vertically and a custom horizontal filter that limits halos while
+  compensating for the two read circuits. At the same test frequency the model predicts 95% contrast. Try it on clean discs
+  with SELECT + Square. It can make grain and compression noise more visible and needs more time on the graphics chip.
+- **Sharp** uses a four-tap cubic filter and **Smooth** uses two-tap linear interpolation. If the beam overtakes the drawing
+  more than 5 times a second for two seconds in a row, the player steps down from Detail to Lanczos, Lanczos to Sharp, or Sharp to Smooth.
+- `tests/hd_check.py` compares the graphics chip’s output in PCSX2 with the same filters in floating point and checks that
+  the black patch stays at zero.
 
 | Lanczos | Sharp | Smooth |
 |---|---|---|

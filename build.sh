@@ -14,7 +14,7 @@ F="-D_EE -O2 -mno-abicalls -fno-pic -I$PS2SDK/ee/include -I$PS2SDK/common/includ
 ${T}gcc $F -G8192 -mgpopt -w -c mpeg/libmpeg.c -o libmpeg.o
 ${T}gcc $F -G8192 -c mpeg/libmpeg_core.S -o libmpeg_core.o 2>&1 | grep -v "Warning: used\|Assembler messages" || true
 ${T}gcc $F -G0 -Wall -Wextra -Werror $DEFS -T$PS2SDK/ee/startup/linkfile -Wl,-zmax-page-size=128 -fno-lto -L$PS2SDK/ee/lib \
-  ../dvd/*.c ../common/dts.c ../common/ac3.c ../common/ps.c pad.c sound.c util.c libmpeg.o libmpeg_core.o modules.o \
+  ../dvd/*.c ../common/dts.c ../common/ac3.c ../common/ac3dec.c ../common/ps.c pad.c sound.c util.c denoise.S libmpeg.o libmpeg_core.o modules.o \
   -o /out/dvd.elf -lgraph -ldma -ldebug -lpatches -lpad -lcdvd -lm
 ${T}strip /out/dvd.elf
 '

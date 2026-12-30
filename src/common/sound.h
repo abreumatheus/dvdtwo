@@ -10,7 +10,10 @@ enum { SOUND_AC3, SOUND_DTS, SOUND_PCM };  // the receiver has to be told apart 
 
 typedef struct {
     unsigned int size, kind, pad[2];  // of data, which goes out as it is and then zeros. 0 is silence of that kind
-    unsigned char data[SOUND_BYTES];  // from ac3_burst(), three from dts_burst(), or samples
+    union {
+        unsigned char data[SOUND_BYTES];  // from ac3_burst(), three from dts_burst(), or samples
+        short pcm[SOUND_SAMPLES * 2];
+    };
 } sound_slot_t;
 
 // The EE writes this after the slots that it counts
