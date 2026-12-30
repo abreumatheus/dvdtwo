@@ -4,13 +4,13 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta name="viewport" content="width=820">
 <title>dvdtwo: 1080i DVD player for the PS2 (PlayStation 2)</title>
-<meta name="description" content="Free DVD player for the PS2. Plays DVD-Video discs from any region, with their menus, upscaled to 1080i with a tuned Lanczos filter. Dolby Digital and DTS out of the optical port.">
+<meta name="description" content="Free DVD player for the PS2. Plays DVD-Video discs from any region, with their menus, upscaled to 1080i with a tuned Lanczos filter. Stereo for TV speakers, or surround sound out of the optical port.">
 <link rel="canonical" href="https://abreumatheus.github.io/dvdtwo/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="dvdtwo">
 <meta property="og:url" content="https://abreumatheus.github.io/dvdtwo/">
 <meta property="og:title" content="dvdtwo: 1080i DVD player for the PS2 (PlayStation 2)">
-<meta property="og:description" content="Free DVD player for the PS2. Plays DVD-Video discs from any region, with their menus, upscaled to 1080i with a tuned Lanczos filter. Dolby Digital and DTS out of the optical port.">
+<meta property="og:description" content="Free DVD player for the PS2. Plays DVD-Video discs from any region, with their menus, upscaled to 1080i with a tuned Lanczos filter. Stereo for TV speakers, or surround sound out of the optical port.">
 <meta property="og:image" content="https://abreumatheus.github.io/dvdtwo/img/eye-small.png">
 <meta property="og:image:width" content="640">
 <meta property="og:image:height" content="360">
@@ -70,14 +70,14 @@
 <td>
 <p><font size="3"><b>Watch DVDs in 1080i on a PlayStation 2.</b></font></p>
 <p>dvdtwo turns your PS2 into a DVD player that makes the whole 1920 x 1080 picture itself, with a tuned Lanczos filter on the console's graphics chip. It plays discs from any region, with their menus, subtitles and sound tracks.
-Dolby Digital and DTS go to your receiver untouched.</p>
+Choose stereo for TV speakers, or pass surround sound through to a receiver.</p>
 <p>Free and open source. If you enjoy it, you can <a href="https://ko-fi.com/matheusabreu">buy me a coffee</a>.</p>
 </td>
 <td width="220">
 <a name="download"></a>
 <table width="100%" border="4" cellspacing="0" cellpadding="12" bgcolor="#FFBD4A" summary="Download"><tr><td align="center">
-<font size="4"><b><a href="https://github.com/abreumatheus/dvdtwo/releases/download/v1.0.0/dvdtwo-1.0.0.zip">Download dvdtwo</a></b></font><br>
-<font size="2">Version 1.0.0, on GitHub.<br><a href="https://github.com/abreumatheus/dvdtwo/releases">All releases</a></font>
+<font size="4"><b><a href="https://github.com/abreumatheus/dvdtwo/releases/download/v1.1.0/dvdtwo-1.1.0.zip">Download dvdtwo</a></b></font><br>
+<font size="2">Version 1.1.0, on GitHub.<br><a href="https://github.com/abreumatheus/dvdtwo/releases">All releases</a></font>
 </td></tr></table>
 <p align="center"><a href="#need">What do I need?</a></p>
 <table width="100%" border="4" cellspacing="0" cellpadding="8" bgcolor="#C8C8D0" summary="Screenshots"><tr><td align="center">
@@ -102,10 +102,11 @@ Dolby Digital and DTS go to your receiver untouched.</p>
 <p>The PS2's own DVD player shows discs at 480i or 480p, and leaves the rest to your TV. dvdtwo makes the full 1920 x 1080 picture on the console, and sends it out over component cables in 1080i.</p>
 <p>It upscales with a Lanczos filter that is tuned for the graphics chip. The chip shows each column of the picture twice, half a pixel apart, which blurs it a little. The filter makes up for that.
 <a href="#screenshots">See the difference.</a></p>
-<p>Two more filters, Sharp and Smooth, take less of the chip. dvdtwo switches to them by itself if the chip falls behind.</p>
+<p>Two more filters, Sharp and Smooth, take less of the chip. dvdtwo switches to them by itself if the chip falls behind. A fourth, Detail, brings out more on clean discs.</p>
+<p>Noise reduction smooths out light noise before the upscaling. It is off until you turn it on.</p>
 
 <h3>Sound</h3>
-<p>Dolby Digital and DTS go out of the optical port untouched, for your receiver to decode. PCM comes out of the optical port and the analogue outputs.</p>
+<p>Dolby Digital and DTS go out of the optical port untouched, for your receiver to decode. For TV speakers, hold SELECT and press R2: the PS2 then mixes Dolby Digital down to stereo. Stereo and PCM come out of the optical port and the analogue outputs.</p>
 
 <h3>Decryption</h3>
 <p>Bought DVDs are scrambled with CSS. dvdtwo works the keys out from the disc itself, so it needs no drive authentication and doesn't care about regions.
@@ -117,6 +118,7 @@ Its decryption was written in a clean room, from two published papers only: Char
 <ul>
 <li>Pause, jump 10 seconds or 1 minute, and skip chapters.
 <li>Change the sound track and the subtitles while the film plays.
+<li>Use a controller, or the PS2's DVD remote control.
 <li>Adjust the interlacing, the order of the fields and the position of the picture, if your TV needs it.
 </ul>
 
@@ -150,7 +152,7 @@ The crops are at full size, from the 1920 x 1080 picture. Click a picture for th
 </tr>
 </table>
 <table width="100%" border="0" cellspacing="0" cellpadding="14" summary="Introduction to the filters"><tr><td>
-The three filters on the same eyepiece. Lanczos is the default. Hold SELECT and press Square to change it.
+Three of the filters on the same eyepiece. Lanczos is the default. Hold SELECT and press Square to change it.
 </td></tr></table>
 <table width="100%" border="0" cellspacing="0" cellpadding="3" summary="The three filters">
 <tr valign="top">
@@ -176,7 +178,7 @@ The three filters on the same eyepiece. Lanczos is the default. Hold SELECT and 
 <li>A field is drawn in two passes: first the lines, then the columns. 4:3 discs are shown 1440 wide, in the middle.
 <li>The chip can't multiply pictures, only blend them. So each tap of the filter is one blend that adds a difference. Plain areas come out exactly as they were, and black stays black.
 <li>Lanczos has three lobes. Across, its weights are tuned to make up for the blur of the two read circuits. At 3/4 of the finest detail, 88% of the contrast comes through, against 73% without the tuning.
-<li>Sharp is a cubic filter, and Smooth is linear. If the beam overtakes the drawing more than 5 times a second, two seconds in a row, dvdtwo moves on to the next one.
+<li>Detail has eight taps each way, and takes the most of the chip. Sharp is a cubic filter, and Smooth is linear. If the beam overtakes the drawing more than 5 times a second, two seconds in a row, dvdtwo moves on to one that takes less.
 </ul>
 <p>In PCSX2, what the chip draws matches the same filters worked out on a computer: within 1.5 of 255 on every line, on average.</p>
 <p align="right"><a href="#top">Back to top</a></p>
@@ -187,15 +189,15 @@ The three filters on the same eyepiece. Lanczos is the default. Hold SELECT and 
 <ul>
 <li>A <b>PlayStation 2 that runs homebrew</b>, for example with Free McBoot, and a way to start an ELF file, like wLaunchELF and a USB drive.
 <li><b>Component cables</b>, and a TV that takes 1080i over component.
-<li>For surround sound, an <b>optical cable</b> to a receiver that decodes Dolby Digital and DTS.
+<li>For surround sound, an <b>optical cable</b> to a receiver that decodes Dolby Digital and DTS. For TV speakers, the red and white audio plugs.
 </ul>
 
 <table width="100%" border="1" cellspacing="0" cellpadding="8" bgcolor="#FFFFFF" summary="What comes out of each output">
 <tr bgcolor="#C8C8D0" align="left"><th width="30%">Output</th><th>What comes out</th></tr>
 <tr valign="top"><td>Component</td><td>The picture, in 1080i</td></tr>
 <tr valign="top"><td>Composite, S-video, RGB</td><td>Nothing that a TV can show: they don't carry 1080i</td></tr>
-<tr valign="top"><td>Optical</td><td>Dolby Digital and DTS untouched, and PCM</td></tr>
-<tr valign="top"><td>Analogue sound</td><td>PCM tracks. Silent for Dolby Digital and DTS</td></tr>
+<tr valign="top"><td>Optical</td><td>Dolby Digital and DTS untouched, or Dolby Digital in stereo, and PCM</td></tr>
+<tr valign="top"><td>Analogue sound</td><td>PCM, and Dolby Digital in stereo with SELECT and R2. Silent for DTS</td></tr>
 </table>
 <p align="right"><a href="#top">Back to top</a></p>
 </td></tr></table>
@@ -228,14 +230,32 @@ The three filters on the same eyepiece. Lanczos is the default. Hold SELECT and 
 <h3>With SELECT held</h3>
 <table width="100%" border="1" cellspacing="0" cellpadding="8" bgcolor="#FFFFFF" summary="What each button does with SELECT held">
 <tr bgcolor="#C8C8D0" align="left"><th width="30%">Button</th><th>Changes</th></tr>
-<tr><td><img src="img/square.png" width="24" height="24" align="absmiddle" alt=""> Square</td><td>Upscaling: Lanczos, Sharp or Smooth</td></tr>
+<tr><td><img src="img/square.png" width="24" height="24" align="absmiddle" alt=""> Square</td><td>Upscaling: Lanczos, Detail, Sharp or Smooth</td></tr>
 <tr><td><img src="img/circle.png" width="24" height="24" align="absmiddle" alt=""> Circle</td><td>Interlacing: as the disc says, always film, always video</td></tr>
+<tr><td>L2</td><td>Noise reduction, on or off</td></tr>
+<tr><td>R2</td><td>Dolby Digital: untouched for a receiver, or stereo for TV speakers</td></tr>
 <tr><td>L1</td><td>The order of the fields, if movement looks jagged or shakes</td></tr>
 <tr><td>D-pad</td><td>The position of the picture</td></tr>
 <tr><td>R1</td><td>A line of numbers: how fast pictures are decoded and drawn, and how full the disc buffer is</td></tr>
 <tr><td><img src="img/triangle.png" width="24" height="24" align="absmiddle" alt=""> Triangle</td><td>The disc's title menu</td></tr>
 <tr><td><img src="img/cross.png" width="24" height="24" align="absmiddle" alt=""> X</td><td>Camera angle</td></tr>
 </table>
+<h3>With the DVD remote control</h3>
+<p>Remotes that came with a receiver, like the SCPH-10150, need it in a controller port on consoles before SCPH-50000. In port 2 you can keep a controller in port 1. Later consoles have a receiver inside.</p>
+<table width="100%" border="1" cellspacing="0" cellpadding="8" bgcolor="#FFFFFF" summary="What each button of the remote control does">
+<tr bgcolor="#C8C8D0" align="left"><th width="30%">Button</th><th>What it does</th></tr>
+<tr><td>PLAY, PAUSE</td><td>Play; pause or play</td></tr>
+<tr><td>STOP</td><td>Pause</td></tr>
+<tr><td>PREV, NEXT</td><td>Chapter back, ahead</td></tr>
+<tr><td>SCAN back, ahead</td><td>10 seconds back, ahead</td></tr>
+<tr><td>Arrows, ENTER</td><td>As the D-pad; chooses in a menu</td></tr>
+<tr><td>MENU, TITLE</td><td>The disc's menu, its title menu. In a menu, back to the film</td></tr>
+<tr><td>RETURN</td><td>From a menu back to the film</td></tr>
+<tr><td>AUDIO, SUBTITLE, ANGLE</td><td>Next sound track, subtitles or camera angle</td></tr>
+<tr><td>DISPLAY</td><td>The line of numbers</td></tr>
+<tr><td>SELECT, then another button</td><td>As with SELECT held on a controller. Press the second one within 5 seconds</td></tr>
+</table>
+<p>The other PS2 buttons do the same as on a controller.</p>
 <p align="right"><a href="#top">Back to top</a></p>
 </td></tr></table>
 
@@ -263,8 +283,8 @@ The three filters on the same eyepiece. Lanczos is the default. Hold SELECT and 
 <tr valign="top"><td>"The disc can't be read here."</td><td>The drive couldn't read a part of the disc, even after trying again. Clean the disc. If you burned it, burn it again at a lower speed.</td></tr>
 <tr valign="top"><td>Movement looks jagged, or shakes up and down</td><td>Hold SELECT and press L1, to swap the order of the fields. If it is still there, try SELECT and Circle.</td></tr>
 <tr valign="top"><td>The picture is off centre, or cut off at an edge</td><td>Hold SELECT and move it with the D-pad.</td></tr>
-<tr valign="top"><td>The picture stutters</td><td>Hold SELECT and press Square for Sharp or Smooth. dvdtwo does this by itself when the graphics chip falls behind.</td></tr>
-<tr valign="top"><td>No sound</td><td>MPEG sound tracks aren't supported: press Square for another track. Dolby Digital and DTS only come out of the optical port.</td></tr>
+<tr valign="top"><td>The picture stutters</td><td>Turn off noise reduction, if it is on. Hold SELECT and press Square until you see Sharp or Smooth. dvdtwo does this by itself when the graphics chip falls behind.</td></tr>
+<tr valign="top"><td>No sound</td><td>For Dolby Digital on TV speakers, hold SELECT and press R2. For DTS or MPEG sound, press Square until you get a Dolby Digital or PCM track.</td></tr>
 <tr valign="top"><td>The sound is late</td><td>Use the sound delay in the settings of the receiver.</td></tr>
 </table>
 <p>Something else? <a href="https://github.com/abreumatheus/dvdtwo/issues">Open an issue</a> with your console model and the film.</p>
